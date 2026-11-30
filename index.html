@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>12月家計簿</title>
+  <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="家計簿">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <p id="today-label" class="today-label"></p>
+        <button id="open-settings" class="icon-btn" aria-label="設定">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+        </button>
+      </div>
+      <p id="available-caption" class="available-caption">今日使える額</p>
+      <p id="available" class="available"></p>
+    </header>
+
+    <section class="card">
+      <div class="weekdays">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">集計</h2>
+      <dl class="stats">
+        <div><dt>残金</dt><dd id="stat-cash"></dd></div>
+        <div><dt>残り日数</dt><dd id="stat-days"></dd></div>
+        <div><dt>1日あたり</dt><dd id="stat-perday"></dd></div>
+        <div><dt>支出合計</dt><dd id="stat-total"></dd></div>
+      </dl>
+      <div class="chart-wrap">
+        <div id="donut" class="donut"><span id="donut-center"></span></div>
+      </div>
+      <ul id="breakdown" class="breakdown"></ul>
+    </section>
+  </main>
+
+  <button id="fab" class="fab" aria-label="支出を登録">＋</button>
+
+  <!-- 下から出るパネル -->
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <section id="sheet-entry" class="sheet" hidden aria-labelledby="entry-title">
+    <div class="sheet-handle"></div>
+    <h2 id="entry-title" class="sheet-title">支出を登録</h2>
+    <form id="entry-form" autocomplete="off">
+      <label class="field">
+        <span>日付</span>
+        <input id="f-date" type="date" required>
+      </label>
+      <label class="field">
+        <span>金額</span>
+        <div class="yen-input"><span>¥</span><input id="f-amount" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="0" required></div>
+      </label>
+      <div class="field">
+        <span>項目</span>
+        <div id="f-categories" class="chips"></div>
+      </div>
+      <label class="field">
+        <span>メモ</span>
+        <input id="f-memo" type="text" maxlength="40" placeholder="例: ランチ">
+      </label>
+      <p id="f-error" class="error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" id="f-delete" class="btn danger" hidden>削除</button>
+        <button type="submit" id="f-submit" class="btn primary">登録</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="sheet-day" class="sheet" hidden aria-labelledby="day-title">
+    <div class="sheet-handle"></div>
+    <h2 id="day-title" class="sheet-title"></h2>
+    <p id="day-summary" class="day-summary"></p>
+    <ul id="day-list" class="day-list"></ul>
+    <div class="sheet-actions">
+      <button type="button" id="day-add" class="btn primary">この日に追加</button>
+    </div>
+  </section>
+
+  <section id="sheet-settings" class="sheet" hidden aria-labelledby="settings-title">
+    <div class="sheet-handle"></div>
+    <h2 id="settings-title" class="sheet-title">設定</h2>
+    <p class="note">データはこのブラウザの中だけに保存されています。Safariの履歴やデータを消すと記録も消えるので、ときどきバックアップしてください。</p>
+    <div class="settings-list">
+      <button type="button" id="s-export" class="btn">バックアップを書き出す</button>
+      <label class="btn file-btn">バックアップを読み込む<input id="s-import" type="file" accept="application/json,.json" hidden></label>
+      <button type="button" id="s-reset" class="btn danger">全データを削除</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
