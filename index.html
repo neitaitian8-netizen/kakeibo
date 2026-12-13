@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>12月家計簿</title>
+  <title>家計簿</title>
   <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon-512.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="app">
@@ -25,9 +25,19 @@
       </div>
       <p id="available-caption" class="available-caption">今日使える額</p>
       <p id="available" class="available"></p>
+      <p class="hero-assets">資産合計 <b id="hero-assets"></b></p>
+      <p id="broken-note" class="error" hidden>保存データを読めませんでした。データは消さずに残しています。</p>
     </header>
 
     <section class="card">
+      <div class="month-nav">
+        <button type="button" id="month-prev" class="icon-btn" aria-label="前の月">◀</button>
+        <div class="month-label">
+          <h2 id="month-title"></h2>
+          <button type="button" id="month-back" hidden>今月に戻る</button>
+        </div>
+        <button type="button" id="month-next" class="icon-btn" aria-label="次の月">▶</button>
+      </div>
       <div class="weekdays">
         <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
       </div>
@@ -35,7 +45,7 @@
     </section>
 
     <section class="card">
-      <h2 class="section-title">集計</h2>
+      <h2 id="summary-title" class="section-title">集計</h2>
       <dl class="stats">
         <div><dt>残金</dt><dd id="stat-cash"></dd></div>
         <div><dt>残り日数</dt><dd id="stat-days"></dd></div>
@@ -46,6 +56,16 @@
         <div id="donut" class="donut"><span id="donut-center"></span></div>
       </div>
       <ul id="breakdown" class="breakdown"></ul>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">貯金・資産</h2>
+      <dl class="stats">
+        <div class="wide"><dt>資産合計</dt><dd id="asset-total"></dd></div>
+        <div><dt>最初の資産額</dt><dd id="asset-initial"></dd><button type="button" id="asset-initial-edit" class="link-btn">変更</button></div>
+        <div><dt>支出の累計</dt><dd id="asset-spent"></dd></div>
+      </dl>
+      <ul id="asset-months" class="asset-months"></ul>
     </section>
   </main>
 
@@ -92,6 +112,27 @@
     </div>
   </section>
 
+  <section id="sheet-amount" class="sheet" hidden aria-labelledby="amount-title">
+    <div class="sheet-handle"></div>
+    <h2 id="amount-title" class="sheet-title"></h2>
+    <p id="amount-note" class="note"></p>
+    <form id="amount-form" autocomplete="off">
+      <div id="a-sign" class="chips field">
+        <button type="button" class="chip" data-sign="1">貯金した</button>
+        <button type="button" class="chip" data-sign="-1">取り崩した</button>
+      </div>
+      <label class="field">
+        <span>金額</span>
+        <div class="yen-input"><span>¥</span><input id="a-amount" type="text" inputmode="numeric" placeholder="0"></div>
+      </label>
+      <p id="a-error" class="error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" id="a-clear" class="btn danger" hidden>消す</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </section>
+
   <section id="sheet-settings" class="sheet" hidden aria-labelledby="settings-title">
     <div class="sheet-handle"></div>
     <h2 id="settings-title" class="sheet-title">設定</h2>
@@ -105,6 +146,6 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

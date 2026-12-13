@@ -1,11 +1,40 @@
 // 家計簿の計算ロジック（画面に依存しない純粋な関数だけ）
 
-export const SETTINGS = {
-  startCash: 75000,
-  daily: 2500,
-  year: 2026,
-  month: 12, // 1始まり
-};
+export const FIRST_MONTH = '2026-12';
+
+// 「この月から1日いくら」の表（古い順）
+const RATES = [
+  { from: '2026-12', daily: 2500 },
+  { from: '2027-01', daily: 3000 },
+];
+
+// 手元の現金が決まっている月だけ、月の予算を上書きする
+const BUDGETS = { '2026-12': 75000 };
+
+export function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+export function monthKey(year, month) {
+  return `${year}-${pad(month)}`;
+}
+
+/** 'YYYY-MM' を n か月ずらす */
+export function addMonths(key, n) {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return monthKey(d.getFullYear(), d.getMonth() + 1);
+}
+
+/** その月の設定。month は1始まり */
+export function settingsFor(year, month) {
+  const key = monthKey(year, month);
+  const { daily } = RATES.findLast(r => r.from <= key) || RATES[0];
+  const budget = BUDGETS[key] ?? daily * new Date(year, month, 0).getDate();
+  return { year, month, daily, budget };
+}
+
+const SETTINGS = settingsFor(2026, 12);
 
 export const CATEGORIES = [
   { name: '食費', color: '#E8833A' },
@@ -18,10 +47,6 @@ export const CATEGORIES = [
 
 export function daysInMonth(s = SETTINGS) {
   return new Date(s.year, s.month, 0).getDate();
-}
-
-export function pad(n) {
-  return String(n).padStart(2, '0');
 }
 
 export function dateStr(day, s = SETTINGS) {
@@ -64,10 +89,10 @@ export function dayBalance(entries, day, s = SETTINGS) {
 }
 
 export function remainingCash(entries, s = SETTINGS) {
-  return s.startCash - totalSpent(entries, s);
+  return s.budget - totalSpent(entries, s);
 }
 
-/** 今日使える額 = min(2500×d − 1〜d日の支出, 残金) */
+/** 今日使える額 = min(日額×d − 1〜d日の支出, 残金) */
 export function availableOn(entries, day, s = SETTINGS) {
   return Math.min(dayBalance(entries, day, s), remainingCash(entries, s));
 }

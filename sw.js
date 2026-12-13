@@ -1,9 +1,9 @@
 // ネット優先・オフライン時はキャッシュを使う
-const CACHE = 'kakeibo-v1';
-const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'calc.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'kakeibo-v2';
+const ASSETS = ['./', 'index.html', 'style.css?v=2', 'app.js?v=2', 'calc.js?v=2', 'store.js?v=2', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' }) // 古いファイルと新しいファイルが混ざらないように毎回確認する
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
